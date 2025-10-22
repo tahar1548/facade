@@ -1,0 +1,276 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Product Order Light Facade pour test technique",
+    "version": "0.1",
+    "title": "Product Order Light Facade"
+  },
+  "tags": [
+    {
+      "name": "productOrders",
+      "description": "Product Order endpoint"
+    }
+  ],
+  "paths": {
+    "/createCustomer": {
+      "post": {
+        "tags": [
+          "productOrders"
+        ],
+        "summary": "Create a new customer",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "customerDTO",
+            "description": "customerDTO",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CustomerDTO"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "New customer created",
+            "headers": {
+              "Location": {
+                "type": "string",
+                "description": "The resulting URI of the newly-created customer"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/CustomerApiResponse"
+            }
+          },
+          "400": {
+            "description": "Technical Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Technical Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "deprecated": false
+      }
+    }
+  },
+  "definitions": {
+    "CustomerDTO": {
+      "type": "object",
+      "properties": {
+        "idCustomer": {
+          "type": "integer",
+          "example": 1234
+        },
+        "firstname": {
+          "type": "string",
+          "example": "Test"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Facade"
+        },
+        "address": {
+          "type": "string",
+          "example": "42 avenue artistide briand 92220 Bagneux"
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "birthCity": {
+          "type": "string",
+          "example": "Bagneux"
+        },
+        "birthDepartment": {
+          "type": "integer",
+          "example": 92
+        },
+        "emailAddress": {
+          "type": "string",
+          "example": "test.technique.facade@orange.com"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "example": "060000000000"
+        },
+        "contractType": {
+          "type": "string",
+          "enum": [
+            "MOBILE",
+            "HOME",
+            "OPEN"
+          ]
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Offer"
+          }
+        }
+      },
+      "title": "CustomerDTO"
+    },
+    "Offer": {
+      "type": "object",
+      "properties": {
+        "offerId": {
+          "type": "integer",
+          "example": 1234
+        },
+        "offerName": {
+          "type": "string",
+          "example": "Offer 1"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Option"
+          }
+        }
+      },
+      "title": "Offers"
+    },
+    "Option": {
+      "type": "object",
+      "discriminator": "@type",
+      "properties": {
+        "optionId": {
+          "type": "integer",
+          "example": 1234
+        },
+        "optionName": {
+          "type": "string",
+          "example": "Option 1"
+        },
+        "discounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Discount"
+          }
+        },
+        "@type": {
+          "type": "string",
+          "example": "InternetOptions"
+        },
+        "@baseType": {
+          "type": "string",
+          "description": "When sub-classing, this defines the super-class",
+          "default": "Options"
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "title": "Options"
+    },
+    "InternetOption": {
+      "title": "InternetOption",
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "optionId"
+          ],
+          "properties": {
+            "internetOptionId": {
+              "type": "integer",
+              "example": 1234
+            }
+          }
+        },
+        {
+          "$ref": "#/definitions/Option"
+        }
+      ]
+    },
+    "MobileOption": {
+      "title": "MobileOption",
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "optionId"
+          ],
+          "properties": {
+            "mobileOptionId": {
+              "type": "integer",
+              "example": 1234
+            }
+          }
+        },
+        {
+          "$ref": "#/definitions/Option"
+        }
+      ]
+    },
+    "Discount": {
+      "type": "object",
+      "properties": {
+        "discountName": {
+          "type": "string",
+          "example": "III3456"
+        },
+        "discountType": {
+          "type": "string",
+          "enum": [
+            "-10%",
+            "-20%",
+            "-30%",
+            "-50%",
+            "FREE"
+          ],
+          "example": "FREE"
+        }
+      },
+      "title": "Discount"
+    },
+    "CustomerApiResponse": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "integer",
+          "example": 1234
+        },
+        "idInternet": {
+          "type": "string",
+          "example": "III3456"
+        },
+        "idMobile": {
+          "type": "integer",
+          "example": 93847093706925600000
+        },
+        "dateInscription": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "title": "CustomerApiResponse"
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "errorTitle": {
+          "type": "string",
+          "example": "GENERIC ERROR"
+        },
+        "errorDescription": {
+          "type": "string",
+          "example": "THIS IS A GENERIC ERROR"
+        }
+      },
+      "title": "ErrorResponse"
+    }
+  }
+}
